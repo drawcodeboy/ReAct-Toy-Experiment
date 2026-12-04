@@ -19,6 +19,16 @@ ACTION = re.compile(r"^Action(?: \d+)?:\s*(Search|Lookup|Finish)\[([^\r\n]*)\]",
 
 
 def generate(client, args, prompt, stop=None):
+    if args.completion:
+        response = client.completions.create(
+            model=args.model,
+            prompt=prompt,
+            temperature=0,
+            max_tokens=args.max_tokens,
+            stop=stop,
+        )
+        return (response.choices[0].text or "").strip()
+
     template = {"enable_thinking": False} if args.model.lower().startswith("qwen/") else {}
     response = client.chat.completions.create(
         model=args.model,
@@ -51,11 +61,15 @@ def react(client, args, env, question, examples):
     )
     trajectory = []
     for step in range(1, args.max_steps + 1):
+        continuation = f"Thought {step}:"
+        instruction = f"Write {continuation} followed by Action {step}: on its own line."
         raw = generate(
             client, args,
-            prompt + f"Write Thought {step}: followed by Action {step}: on its own line.",
+            prompt + (continuation if args.completion else instruction),
             stop=["\nObservation", "\nQuestion:"],
         )
+        if args.completion and not raw.startswith(("Thought", "Action")):
+            raw = f"{continuation} {raw}"
         match = ACTION.search(raw)
         if match:
             name, argument = match.groups()
@@ -88,6 +102,8 @@ def positive_int(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="Qwen/Qwen3-8B")
+    parser.add_argument("--completion", action="store_true",
+                        help="Use text completions for a base model")
     parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
     parser.add_argument("--limit", type=positive_int, default=10)
     parser.add_argument("--seed", type=int, default=233)
@@ -110,6 +126,7 @@ def main():
     rows = []
     report = {
         "model": args.model, "split": "dev", "seed": args.seed, "limit": args.limit,
+        "api": "completion" if args.completion else "chat",
         "max_steps": args.max_steps, "max_tokens": args.max_tokens, "samples": rows,
     }
     for index in indices[:args.limit]:
