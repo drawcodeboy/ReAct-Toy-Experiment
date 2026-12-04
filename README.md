@@ -1,22 +1,23 @@
-# ReAct Prompting
+# ReAct Toy Experiment
+* This codebase is built on <a href="https://github.com/ysymyth/ReAct">ReAct</a>
+* naive LLM vs. ReAct
+* ReAct: HotPotQA에서 7 steps보다 크게 설정했을 때, 성능이 크게 개선 되지 않아 논문에서는 7 steps로 설정했다.
 
-GPT-3 prompting code for ICLR 2023 paper [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629).
+```bash
+conda create -n react python=3.12
+conda activate react
+pip install -r requirements.txt
 
-To use ReAct for more tasks, consider trying [LangChain's zero-shot ReAct Agent](https://python.langchain.com/docs/modules/agents/agent_types/react.html).
+# One terminal
+conda activate react
+vllm vllm download-kernels
+vllm serve Qwen/Qwen3-8B --max-model-len 8192
 
-## Setup
-You need to first have an OpenAI API key and store it in the environment variable ``OPENAI_API_KEY`` (see [here](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)).
+# The other terminal
+conda activate react
+./scripts/run_hotpotqa.sh --limit 10
+```
 
-Package requirement: ``openai``, and install ``alfworld`` following instructions [here](https://github.com/alfworld/alfworld).
-
-## Experiments
-Run ``{hotpotqa,fever,alfworld,webshop}.ipynb``. As HotpotQA and FEVER have large validation sets, we only run 500 random examples (see notebooks). We find PaLM and GPT-3 are better at different tasks.
-
-
-|                    | HotpotQA (500 random dev, EM) | FEVER (500 random dev, EM) | AlfWorld (success rate) | WebShop  (success rate) |
-|--------------------|-------------------------------|----------------------------|-------------------------|-------------------------|
-| PaLM-540B (paper)  | 29.4                          | 62.2                       | 70.9                    | 40                      |
-| GPT-3 (davinci-002) | 30.4                          | 54                         | 78.4                    | 35.8                    |
 
 ## Citation
 

@@ -1,5 +1,6 @@
 import ast
 import json
+import os
 import time
 import gym
 import requests
@@ -99,7 +100,15 @@ class WikiEnv(gym.Env):
     entity_ = entity.replace(" ", "+")
     search_url = f"https://en.wikipedia.org/w/index.php?search={entity_}"
     old_time = time.time()
-    response_text = requests.get(search_url).text
+
+    # Added by Dawoon Kwon
+    user_agent = os.getenv("WIKIPEDIA_USER_AGENT")
+    headers = {"User-Agent": user_agent} if user_agent else None
+    response = requests.get(search_url, headers=headers, timeout=15)
+    response.raise_for_status()
+    response_text = response.text
+    # ---
+
     self.search_time += time.time() - old_time
     self.num_searches += 1
     soup = BeautifulSoup(response_text, features="html.parser")

@@ -1,0 +1,14 @@
+# Python 3.12 on Linux/WSL2 with an NVIDIA GPU.
+# Local inference for Qwen3-8B and Llama-3.1-8B-Instruct.
+# vLLM installs its compatible PyTorch and Hugging Face Hub dependencies.
+vllm==0.34.0
+openai>=1.0
+
+# HotpotQA and FEVER environments and scoring.
+gym==0.26.2
+numpy
+requests
+beautifulsoup4
+
+# Notebook kernel.
+ipykernel
