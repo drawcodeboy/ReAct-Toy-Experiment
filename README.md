@@ -23,7 +23,7 @@ conda activate react
 ## Quantitive Result
 
 <p align="center">
-  <img src="results/hotpotqa_qwen3_8b_solve_rate.png" width="500"/>
+  <img src="results/hotpotqa_qwen3_8b_em.png" width="500"/>
 </p>
 
 ## Qualitative Result
